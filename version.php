@@ -28,5 +28,4 @@ $plugin->component    = 'antivirus_phpscan';
 $plugin->release      = '1.0';
 $plugin->version      = 2025080502;
 $plugin->requires     = 2024042201;
-// $plugin->supported    = [500, 500];
-$plugin->maturity     = MATURITY_STABLE;
+$plugin->maturity     = MATURITY_BETA;

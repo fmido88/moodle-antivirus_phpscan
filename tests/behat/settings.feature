@@ -6,7 +6,7 @@ Feature: The PHP Scan antivirus settings can be managed
 
   Background:
     Given I log in as "admin"
-    And I navigate to "Plugins > Antivirus plugins > PHP Scan" in site administration
+    And I visit "/admin/settings.php?section=antivirussettingsphpscan"
 
   Scenario: The settings page shows the plugin settings
     Then I should see "Upload scanning"

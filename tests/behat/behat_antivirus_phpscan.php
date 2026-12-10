@@ -61,6 +61,37 @@ class behat_antivirus_phpscan extends behat_base {
     }
 
     /**
+     * Uploads a file that the antivirus must reject, and checks the rejection message.
+     *
+     * The file picker reports the rejection as an AJAX exception dialog, which Behat would treat
+     * as a failure of any step; this step expects it, checks its text, then reloads the page.
+     *
+     * @When /^I upload "(?P<filepath>[^"]*)" to "(?P<field>[^"]*)" filemanager and it is rejected as infected$/
+     * @param string $filepath File path relative to the dirroot.
+     * @param string $field File manager field label.
+     */
+    public function i_upload_and_it_is_rejected(string $filepath, string $field): void {
+        try {
+            $this->execute('behat_repository_upload::i_upload_file_to_filemanager', [$filepath, $field]);
+        } catch (\Exception $e) {
+            // Expected: the upload step fails because of the exception dialog. Its text is checked below.
+            unset($e);
+        }
+        $boxes = $this->getSession()->getPage()->findAll('css', '.moodle-exception-message, .moodle-dialogue-base');
+        $text = implode("\n", array_map(fn($box) => $box->getText(), $boxes));
+        $expected = 'has been scanned by a virus checker and found to be infected!';
+        if (strpos($text, $expected) === false) {
+            throw new \Behat\Mink\Exception\ExpectationException(
+                'The upload was not rejected by the antivirus. Dialog text: ' . $text,
+                $this->getSession()
+            );
+        }
+        // Leave the page so the expected exception dialog is not reported as an error.
+        $this->getSession()->visit($this->getSession()->getCurrentUrl());
+        $this->wait_for_pending_js();
+    }
+
+    /**
      * Creates a new (undismissed) finding for a path.
      *
      * @Given /^the phpscan finding for "(?P<path>[^"]*)" exists$/

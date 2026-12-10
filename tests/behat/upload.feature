@@ -16,7 +16,5 @@ Feature: Files are scanned by the PHP Scan antivirus when they are uploaded
     And I should see "clean.txt" in the ".fp-content .fp-file" "css_element"
 
   Scenario: An infected file is rejected
-    When I upload "lib/antivirus/phpscan/tests/fixtures/phpscan_fixture.txt" file to "Files" filemanager
-    Then I should see "has been scanned by a virus checker and found to be infected!"
-    And I visit "/user/files.php"
-    And I should not see "phpscan_fixture.txt"
+    When I upload "lib/antivirus/phpscan/tests/fixtures/phpscan_fixture.txt" to "Files" filemanager and it is rejected as infected
+    Then I should not see "phpscan_fixture.txt"

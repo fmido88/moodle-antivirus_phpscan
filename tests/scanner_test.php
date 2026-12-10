@@ -88,8 +88,14 @@ final class scanner_test extends \advanced_testcase {
         $this->assertStringContainsString(testing_helper::MARKER, $scanner->get_scanning_notice());
         $this->assertStringContainsString('[patterns]', $scanner->get_scanning_notice());
 
-        // The same content with an image name is not checked by the pattern scanner.
+        // The same content with an image name is not checked by the pattern scanner...
+        set_config('enablemussel', 0, 'antivirus_phpscan');
         $this->assertSame(scanner::SCAN_RESULT_OK, $scanner->scan_file($path, 'photo.jpg'));
+
+        // ...but phpMussel reports PHP code hidden in an image (chameleon attack).
+        set_config('enablemussel', 1, 'antivirus_phpscan');
+        $this->assertSame(scanner::SCAN_RESULT_FOUND, $scanner->scan_file($path, 'photo.jpg'));
+        $this->assertStringContainsString('[phpmussel]', $scanner->get_scanning_notice());
     }
 
     /**

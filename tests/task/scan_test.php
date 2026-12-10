@@ -48,6 +48,8 @@ final class scan_test extends \advanced_testcase {
         $this->resetAfterTest();
         testing_helper::setup_store();
         testing_helper::install_marker_pattern();
+        // Moodle only delivers messages of enabled antivirus plugins.
+        set_config('antiviruses', 'phpscan');
 
         $this->root = file_walker::normalise(make_request_directory()) . '/scanroot';
         mkdir($this->root . '/skipped', 0777, true);

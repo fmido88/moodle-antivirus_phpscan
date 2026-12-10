@@ -45,8 +45,19 @@ class scanner extends \core\antivirus\scanner {
      * @return int Scanning result constants.
      */
     public function scan_file($file, $filename) {
+        return $this->run(fn() => scan_engine::scan_file($file, $filename), $filename);
+    }
+
+    /**
+     * Run a scan callback and convert its detections to a result constant.
+     *
+     * @param callable $scan Returns a list of detections.
+     * @param string $filename Name used in debugging output.
+     * @return int Scanning result constants.
+     */
+    private function run(callable $scan, string $filename): int {
         try {
-            $detections = scan_engine::scan_file($file, $filename);
+            $detections = $scan();
         } catch (\Throwable $e) {
             $this->set_scanning_notice($e->getMessage());
             debugging('antivirus_phpscan: error scanning ' . $filename . ': ' . $e->getMessage(), DEBUG_DEVELOPER);
@@ -66,8 +77,22 @@ class scanner extends \core\antivirus\scanner {
      * @return int Scanning result constants.
      */
     public function scan_data($data) {
-        $file = make_request_directory() . '/data';
+        // Text may legitimately contain code samples: phpMussel gets a .txt name so it does not treat
+        // them as PHP hidden in a file type that should not contain it. The pattern scanner always
+        // checks submitted text, whatever its type.
+        $file = make_request_directory() . '/data.txt';
         file_put_contents($file, $data);
-        return $this->scan_file($file, 'data');
+        return $this->run(function () use ($file) {
+            $engines = scan_engine::enabled_engines();
+            $detections = [];
+            if (in_array(scan_engine::ENGINE_PATTERNS, $engines, true)) {
+                $detections = scan_engine::scan_patterns($file);
+            }
+            if (in_array(scan_engine::ENGINE_MUSSEL, $engines, true)) {
+                $detections = array_merge($detections,
+                    scan_engine::scan_file($file, 'data.txt', [scan_engine::ENGINE_MUSSEL]));
+            }
+            return $detections;
+        }, 'data');
     }
 }

@@ -46,7 +46,7 @@ class scan_engine {
     /** Separator used to parse pattern scanner output. */
     private const FIELD = "\x1F";
 
-    /** @var \phpMussel\Core\Loader|null */
+    /** @var mussel_loader|null */
     private static $loader = null;
 
     /** @var \phpMussel\Core\Scanner|null */
@@ -117,11 +117,16 @@ class scan_engine {
 
         // Point SignaturesPath at a real directory for construction (the loader builds paths),
         // then swap it for the decoding stream wrapper.
-        $loader = new \phpMussel\Core\Loader(dirname(__DIR__, 2) . '/data/phpmussel.yml',
+        $loader = new mussel_loader(dirname(__DIR__, 2) . '/data/phpmussel.yml',
             $cachedir, $quarantinedir, $cachedir, $vendordir);
         // The loader installs a request-wide error handler that swallows every PHP error; undo that.
         // Scans install their own handler in scan_mussel().
         restore_error_handler();
+        // Disable phpMussel's file hash cache: it is written on shutdown into localcache, which may be
+        // purged meanwhile, and repeated scans of identical files are rare.
+        if (isset($loader->Cache)) {
+            $loader->Cache->FFDefault = '';
+        }
         $loader->SignaturesPath = signature_stream::register();
         $loader->Configuration['signatures']['active'] = $active;
         $loader->Configuration['core']['lang'] = 'en';

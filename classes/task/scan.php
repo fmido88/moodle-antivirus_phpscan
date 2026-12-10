@@ -65,6 +65,7 @@ class scan extends \core\task\scheduled_task {
         $cursor = get_config(self::COMPONENT, 'scancursor') ?: null;
         $passstart = (int)get_config(self::COMPONENT, 'scanpassstart');
         if (!$cursor || !$passstart) {
+            $cursor = null;
             $passstart = $now;
             set_config('scanpassstart', $passstart, self::COMPONENT);
             mtrace('Starting a new scan pass.');

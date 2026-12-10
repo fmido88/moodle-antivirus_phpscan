@@ -1,0 +1,4 @@
+# phpMussel configuration used by antivirus_phpscan.
+# Most values are overridden at runtime from the plugin settings (classes/local/scan_engine.php).
+core:
+ lang: "en"

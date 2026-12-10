@@ -9,9 +9,226 @@ Detailed version release guidelines for the common classes package can be
 found at:
 - https://github.com/Maikuolan/Common/blob/v2/CONTRIBUTING.md#the-common-classes-package-code-style-guidelines
 
-=== Changes made since last versioned release ===
+=== In development ===
 
-(none)
+=== Version/Release 2.16.3 ===
+PATCH RELEASE.
+
+- [2026.11.27]: Normalised casing for hex escapes.
+
+- [2026.12.04; Bug-fix]: Fixed/Reintroduced chr/ord support to the YAML handler
+  and separated allowed numeric functions by exact expected parameter type (int
+  or float).
+
+- [2026.12.04; Bug-fixes]: In the YAML handler: -5, +5 and -1.5 loaded as
+  strings, empty arrays didn't round-trip, +.inf, 0o8, and several other small
+  bugs now fixed.
+
+- [2026.12.04]: Improved sensitive context handling.
+
+- [2026.12.04; Bug-fixes]: In the Demojibakefier: The UTF-8 weighting regex
+  lacked the x flag, and zero counts produced NAN weights.
+
+- [2026.12.04; Bug-fixes]: In the YAML handler: Block sequences with the same
+  indentation as their parent key, anchors on block nodes, merge keys within
+  flow mappings, and some compact mappings within sequences now parse
+  correctly. Anchor names may now contain "_", "-", and ".".
+
+- [2026.12.07]: Improved file-locking at the cache handler for when connecting
+  with flatfile caching. Swapped msetex for a loop of set with EX for better
+  backwards compatibility with older Redis versions. Better expirations for
+  Redis entries. Various other general improvements to the cache handler.
+
+- [2026.12.07; Bug-fixes]: Memcached getEntry/setEntry calls weren't properly
+  accounting for prefix; Fixed. The decEntry code for flatfile caching used the
+  wrong logic; Fixed. Wrong parameter cited for is_object in stripObjects;
+  Fixed. offsetExists was judging Memcached get success based on
+  MEMCACHED_SUCCESS (the C enum) instead of RES_SUCCESS (the PHP constant);
+  Fixed. The index is now merged with cas on save, so two writers no longer
+  overwrite each other's entries. incEntry and decEntry now index their keys.
+  An empty-string index entry is no longer produced. The index is no longer
+  rewritten when nothing changed. PDO row count returned only if it was an int,
+  but before PHP 8.1, pdo_sqlite returns count as a string, so on PHP 7.2–8.0
+  the count came back as 0; Fixed.
+
+- [2026.12.07]: Added tests for the cache handler. PDO count() and expiry:
+  count() could still count an entry that had expired while the same object was
+  in use. clearExpiredPDO() ran only once per object, and even when getEntry()
+  called it, that did nothing after the first run. It now runs at most once per
+  second, so an object that stays in use notices expiry. Memcached count(): It
+  counted the index, which can't know about expiry, so an expired entry was
+  still counted until something else removed it. It now checks which indexed
+  keys still exist (getMulti, 100 at a time) and drops the missing ones from
+  the index. Implemented sharding for Memcached indexes.
+
+- [2026.12.08; Bug-fixes]: A "#" now only starts a comment after whitespace or
+  at the start of a line, and never inside a quoted value or key. Quoted keys
+  can now contain colons (previously, a colon would split the key). !!set: A
+  mapping with null values used to coerce to an empty array; Its keys are now
+  the members. A flow mapping with entries that have no value used to be
+  rejected with an undefined-variable warning; Fixed. Chomping now accepts an
+  indentation digit (previously, an indentation digit would fail outright).
+
+- [2026.12.08]: Added an optional scoring mode to the Demojibakefier (off by
+  default; see the UseScoring property), which ranks candidate encodings by how
+  plausible the decoded text looks, and distinguishes UTF-16BE from UTF-16LE.
+
+- [2026.12.08]: Added support for EUC-JP, EUC-KR, CP949 and ISO-2022-JP to the
+  Demojibakefier (conformity checks and candidate list; the scoring mode also
+  rates Hangul, kana, and Thai more carefully, which improves detection of the
+  new encodings and some existing ones).
+
+Caleb M (Maikuolan),
+December 8, 2026.
+
+=== Version/Release 2.16.2 ===
+PATCH RELEASE.
+
+- [2026.11.08]: Added PHP 8.6 to workflows.
+
+- [2026.11.09; Security]: The request handler disabled TLS certificate
+  verification by default for HTTPS and FTPS requests (both via curl and via
+  the streams fallback), allowing anyone able to intercept a request to present
+  a self-signed certificate and read or modify the data exchanged. Certificate
+  verification is now enabled by default; it can still be disabled for specific
+  channels via the CURLOPT_SSL_VERIFYPEER override (e.g., at hosts without any
+  CA bundle available).
+
+- [2026.11.10; Bug-fix]: YAML handler tests were calling chr() and ord() in a
+  deprecated way; Fixed.
+
+Caleb M (Maikuolan),
+November 10, 2026.
+
+=== Version/Release 2.16.1 ===
+PATCH RELEASE.
+
+- [2026.04.19; Bug-fix]: Found a few typos in the code for manually overriding
+  CURLOPT_SSL_VERIFYPEER at the request handler that would've prevented it from
+  working as intended (although not currently actually used by any
+  implementations, thus why not discovered until now); Fixed.
+
+- [2026.04.21]: Added a fallback to the request handler for sending requests
+  using streams when curl isn't available, extending functionality of the
+  request handler to those to whom curl isn't available.
+
+- [2026.04.24]: Added support for FTP/S requests to the request handler. Added
+  partial support for SFTP and TFTP requests to the request handler.
+
+- [2026.04.27]: Renaming "_docs" to "docs" to help with certain kinds of
+  external tooling which seem to be entirely unable to detect documentation if
+  said documentation isn't stored in a directory named specifically as "docs"
+  (despite said documentation's location already being clearly identified in
+  both the README file as well as the composer.json file).
+
+- [2026.04.28]: Added support for TCP and UDP requests to the request handler.
+  Added partial support for GOPHER requests to the request handler. Rewrote the
+  code for determining and handling available functionality at the request
+  handler (i.e., for whether to use curl versus whether to use fopen/fsockopen
+  with streams and so on).
+
+- [2026.04.30]: Added support for FILE requests to the request handler. Added a
+  new parameter to the request method of the request handler to limit the
+  number of segments to receive.
+
+Caleb M (Maikuolan),
+1 May, 2026.
+
+=== Version/Release 2.16.0 ===
+MINOR RELEASE.
+
+- [2026.03.16]: IPHeader can now be treated as a string.
+
+- [2026.03.17]: Added a new class to the repository, "LazyArray". For cases
+  where it might be necessary to process some data in some way to generate an
+  array, where that array mightn't always be needed for every request, but
+  where the process to generate it must always be defined at some specific
+  point in the code which is to be always executed, LazyArray provides a means
+  by which the process can be defined while deferring its actual execution
+  until either the array is actually accessed where needed (i.e., the object is
+  treated as an array) or the execution is triggered manually, which could
+  potentially improve performance at the implementation in some cases by
+  reducing unnecessary processing. Added support for !lazy tags to the YAML
+  handler, allowing processing of the tagged data to be deferred until a later
+  time. Added LazyArray support to the L10N handler and to dataTraverse.
+  Various minor performance improvements.
+
+- [2026.03.18]: Use RedisException for failed Redis connections.
+
+- [2026.03.22]: Optimised the logic for when clearExpiredPDO triggers, which
+  should improve performance a little for those using PDO for caching.
+
+Caleb M (Maikuolan),
+24 March, 2026.
+
+=== Version/Release 2.15.0 ===
+MINOR RELEASE.
+
+- [2026.03.01; Bug-fix]: The YAML handler, in the context of a sequence,
+  sometimes wouldn't distinguish between compact nested mapping and normal
+  double-quoted strings; Fixed.
+
+- [2026.03.10]: Added optional support for !php/object tags to the YAML
+  handler, allowing for serialisation/unserialisation of arbitrary PHP data
+  when enabled via the appropriate properties of the instance. When
+  reconstructing strings, if a string isn't UTF-8 (e.g., binary sourced from
+  images, archives, etc), it'll be rendered as base-64 with the !!binary tag
+  attached. Added support for !php/const tags to the YAML handler.
+
+- [2026.03.12]: Added a new public method, setEntries, to the cache handler,
+  allowing multiple cache entries to be set at the same time.
+
+Caleb M (Maikuolan),
+13 March, 2026.
+
+=== Version/Release 2.14.3 ===
+PATCH RELEASE.
+
+- [2025.11.03]: Since PHP8, curl_close() has had no effect, and has been
+  deprecated as of PHP 8.5; Accordingly, where used, it has been guarded by the
+  PHP version ID.
+
+- [2025.11.07]: Added ArrayAccess support to the cache handler.
+
+- [2025.11.21]: Added PHP 8.5 to workflows.
+
+- [2025.12.24]: Added Countable support to the cache handler, the delayed file
+  IO class, the events orchestrator, the YAML handler, and the L10N handler.
+
+- [2025.12.30]: Added ArrayAccess, Countable, and IteratorAggregate support to
+  the complex string handler.
+
+Caleb M (Maikuolan),
+30 December, 2025.
+
+=== Version/Release 2.14.2 ===
+PATCH RELEASE.
+
+- [2025.08.20]: dataTraverse can now use array_keys(), array_flip(),
+  array_pop(), and array_shift() on arrays.
+
+- [2025.09.23; Bug-fix]: The request handler sometimes wasn't respecting
+  disabled channels properly when supplied as a normal, non-CSV list;
+  Fixed.
+
+- [2025.10.07]: dataTraverse can now use floor() and ceil() on numeric
+  values.
+
+- [2025.10.17]: Slightly improved ISO 15924 support.
+
+Caleb M (Maikuolan),
+17 October, 2025.
+
+=== Version/Release 2.14.1 ===
+PATCH RELEASE.
+
+- [2025.07.13]: Added Aegean, Osmanya, Hmong, Adlam, N'Ko, and Malayalam
+  support to the number formatter.
+
+- [2025.08.05]: Added basic math support to the operation handler.
+
+Caleb M (Maikuolan),
+12 August, 2025.
 
 === Version/Release 2.14.0 ===
 MINOR RELEASE.
@@ -48,7 +265,7 @@ MINOR RELEASE.
   unformatter.
 
 - [2025.07.02; Bug-fix; Maikuolan]: The number formatter formatting some
-  specific chinese numerals incorrectly in some cases; Fixed.
+  specific Chinese numerals incorrectly in some cases; Fixed.
 
 Caleb M (Maikuolan),
 2 July, 2025.

@@ -1,0 +1,37 @@
+{
+    "patterns_iraw.txt": {
+        "header": "IyBUaGlzIGZpbA==",
+        "size": 1214,
+        "sha256": "a5440a757d2cb57356b3702891b95dff110574344dccbe69bda83d73b510a270",
+        "version": "1.1.0@a5440a757d2c",
+        "timemodified": 1796899985
+    },
+    "patterns_raw.txt": {
+        "header": "I1JhdyBzdHJpbg==",
+        "size": 9214,
+        "sha256": "a2f06ce7428edaebc5888a8e02c5e710feb549431eb486fce7573f815f9607d7",
+        "version": "1.1.0@a2f06ce7428e",
+        "timemodified": 1796899985
+    },
+    "patterns_re.txt": {
+        "header": "I2V2YWwgLyogKg==",
+        "size": 4946,
+        "sha256": "a8ebf63c68f56cf1a718009d36b2655d56874c5b2df4aaeaedf9d40e06649b2a",
+        "version": "1.1.0@a8ebf63c68f5",
+        "timemodified": 1796899985
+    },
+    "php_functions.txt": {
+        "header": "IyBUaGlzIGlzIA==",
+        "size": 106247,
+        "sha256": "efe6f3ac181817f7dcf3e15305dc87a0023b094e4f70fca41cdacd394be98a6f",
+        "version": "1.1.0@efe6f3ac1818",
+        "timemodified": 1796899986
+    },
+    "php_keywords.txt": {
+        "header": "IyBUaGlzIGlzIA==",
+        "size": 3460,
+        "sha256": "1982e6666a2b9bf193750697a645a48a0f07a9da76a5c1c087d2c0e91d65df38",
+        "version": "1.1.0@1982e6666a2b",
+        "timemodified": 1796899986
+    }
+}

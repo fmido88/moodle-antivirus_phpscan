@@ -6,13 +6,18 @@
     "support": {
         "issues": "https://github.com/Maikuolan/Common/issues",
         "source": "https://github.com/Maikuolan/Common",
-        "docs": "https://github.com/Maikuolan/Common/tree/v2/_docs",
+        "docs": "https://github.com/Maikuolan/Common/tree/v2/docs",
         "rss": "https://github.com/Maikuolan/Common/releases.atom"
     },
     "require": {
         "php": ">=7.2.0",
         "ext-pcre": "*",
         "ext-iconv": "*"
+    },
+    "suggest": {
+        "php": ">=8",
+        "ext-apcu": ">=4",
+        "ext-curl": "*"
     },
     "scripts": {
         "test": "@php tests.php"

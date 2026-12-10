@@ -1,0 +1,13 @@
+{
+    "name": "fmido88/moodle-antivirus_phpscan",
+    "description": "Bundled third party libraries of antivirus_phpscan. Run composer update here, then see readme_moodle.txt.",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "phpmussel/core": "^3.9",
+        "maikuolan/common": "^2.16"
+    },
+    "config": {
+        "vendor-dir": "phpmussel",
+        "platform": {"php": "8.2.0"}
+    }
+}

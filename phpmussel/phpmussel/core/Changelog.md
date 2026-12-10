@@ -181,3 +181,84 @@ __*Why "v3.0.0" instead of "v1.0.0?"*__ Prior to phpMussel v3, the "phpMussel Co
 ### v3.6.2
 
 - [2025.05.20]: Halved entropy_filesize_limit's default value to 256KB to provide a safer margin against false positives.
+
+### v3.7.0
+
+- [2025.07.08]: Added the ability to route all outbound requests through a proxy, and two new configuration directives, `request_proxy` and `request_proxyauth`.
+
+### v3.7.1
+
+- [2025.10.03]: Optimised some iterators.
+- [2025.10.07]: Added support for NO_COLOR.
+- [2025.11.02]: Some minor refactoring.
+- [2025.11.21]: Added PHP 8.5 to workflows.
+
+### v3.7.2
+
+- [2026.01.09]: Slightly improved the PDF handler's stream detection.
+- [2026.03.20]: Ensure language resolution produces the correct capitalisation (e.g., xx-XX or xx-Xxxx).
+
+### v3.7.3
+
+#### Bugs fixed.
+- [2026.06.22]: Some methods which instantiate RecursiveIteratorIterator objects which instantiate RecursiveDirectoryIterator objects could trigger fatal errors due to uncaught UnexpectedValueException exceptions, thus causing execution to end prematurely, when supplied paths to directories which contain subdirectories for which PHP doesn't have sufficient permissions to read; To prevent this in the future, the affected calls have been guarded with try/catch blocks, and where try/catch blocks aren't practical, guarded by appropriate checks.
+
+#### Other changes.
+- [2026.11.08]: Added PHP 8.6 to workflows.
+
+### v3.8.0
+
+- [2026.11.25]: Synced the signature files used for tests with the actual latest signature files.
+- [2026.11.25]: Completely rewrote the PDF handler. The PDF handler should now be compliant with the relevant specification (ISO 32000-1:2008) in the context of phpMussel's PDF needs. A new test file and tests have also been added accordingly. PDFs now expose JavaScript as well as embedded files. Embedded files appear under their real names instead of `PDFStream`. Embedded files are found regardless of how the PDF's objects are laid out. `EntryIsEncrypted()` now flags any PDF that declares `/Encrypt`, which can mean new blocks when `block_encrypted_archives` is on.
+- [2026.11.26]: Added an OLE handler that exposes VBA macro source and PowerPoint embedded objects to the scanner.
+
+### v3.9.0
+
+#### Security.
+- [2026.11.27]: Fixed a bug where scan targets named `.gz` (with no other extension) were skipped without being scanned if `filetype_whitelist` was empty.
+- [2026.11.29]: File extensions are now determined from the file name only (previously, a dot in a directory name in a file's path could be mistaken for the file's extension, affecting extension-based whitelisting, blacklisting and greylisting).
+
+#### Bugs fixed.
+- [2026.11.29]: CRC integrity checks and filesize checks were performed for all archive entries, but could never succeed when encrypted; Checks are now skipped for encrypted entries.
+- [2026.11.29]: The "failed to access" atHit call cited an incorrect Code integer; Fixed.
+- [2026.11.29]: The "too many URLs" and "too many files in the archive" atHit calls cited incorrect Code integers; Fixed.
+
+#### Other changes.
+- [2026.11.27]: Decompression limits for PDF and OLE content are now configurable (`max_decompressed_entry_size` and `max_decompressed_total_size`).
+- [2026.11.27]: GZ, BZ and LZF decompression is now limited in size (using `max_decompressed_entry_size`), to guard against decompression bombs.
+- [2026.11.27]: The limits used by the PDF, OLE and compression handlers are now reduced automatically when PHP has little memory available.
+- [2026.11.27]: GZ decompression now decodes every member of a multi-member GZ file.
+- [2026.11.27]: Normalised casing for hex escapes.
+- [2026.11.28]: Handlers (PDF, OLE and compression) now report when content was cut off at a limit, and the scanner records partial scans (`Loader->ScanResultsPartial`, `Scanner::wasPartial()`), so front-ends can distinguish "no problems found" from "no problems found, but the scan was only partial".
+- [2026.11.28]: Not instantiating `TemporaryFileHandler()`/`ZipHandler()`/`RarHandler()` objects anymore unless their corresponding `ZipArchive`/`RarArchive`/`RarEntry` guards pass (there's no point setting up a temporary file handle if the extension required to read that handle doesn't exist anyway).
+- [2026.11.28]: Clarified the descriptions of the possible integers for the `Scanner->scan()` method's `$Format` parameter at its phpdocs and clarified its relation to the `Scanner->atHit()` method's `$Code` parameter and `Loader`'s `$ScanResultsIntegers` property at the respective phpdocs for those.
+- [2026.11.28]: Hooked a check for `Loader->ScanResultsPartial` into the code for returning the "no problems found" message so that it can return "no problems found, but the scan was only partial" instead when applicable, and hooked that into CLI-mode's message colour choices and output.
+- [2026.11.29]: Encrypted content that isn't blocked (an encrypted zip, a password-protected OOXML document, an encrypted PDF) now marks the scan as partial (reason `encrypted`).
+- [2026.11.29]: The decoded content of PDF object streams is now exposed to signatures as `PDFObjectStream`.
+- [2026.11.29]: Payloads of embedded objects in OLE files (e.g., files embedded in Word or Excel documents) are now exposed to the scanner.
+- [2026.11.29]: Added an LZMA/LZMA2 decoder and BCJ/Delta filter reversal (pure PHP, size and time limited).
+- [2026.11.29]: Added 7z archive support. Contents of 7z archives (LZMA, LZMA2, Deflate and Copy, with BCJ and Delta filters) are now scanned; encrypted 7z archives are blocked or marked as partial, as with other archive types.
+- [2026.11.29]: Added support for scanning xz and legacy lzma compressed files (including .tar.xz and .txz), with filter support (BCJ, Delta), bomb protection, and partial-scan marking when limits or unsupported filters are encountered.
+- [2026.11.30]: Updated the default value for `archive_file_extensions`.
+- [2026.11.30]: Extended fetchExtension's compression-only doubles check to cover some formats other than just gz (specifically bz, lz, rz, sz, xz). Mostly this should just improve PHP chameleon attack detection, but may mildly affect whitelist and blacklist checks too.
+- [2026.11.30]: Added support for scanning inside PHP archives (phar, parsed manually, never via the `phar://` wrapper and without unserializing metadata) and ar archives (including Debian packages).
+- [2026.11.30]: Added support for scanning Zstandard compressed files (.zst, .tar.zst, .tzst), including Debian packages that use it, with the same size and time limits as the other decompressors, and partial-scan marking when a limit is reached or a dictionary is required.
+- [2026.11.30]: Added support for BZip2 compressed content in 7z archives, and a BZip2 decoder written in PHP, used when the bz2 extension isn't available (so that .bz2 files, and bzip2 compressed content in phars, are scanned regardless).
+- [2026.12.01]: Added support for scanning Microsoft Cabinet (CAB) files with no compression or MSZIP compression.
+- [2026.12.01]: Added support for LZX compression in Microsoft Cabinet (CAB) files, using a decoder written in PHP (so no extensions are needed), with the same size and time limits as the other decompressors.
+- [2026.12.01]: Added support for scanning ISO 9660 disc images (including Joliet and Rock Ridge, and raw-sector images), checking every directory tree an image carries, with the same size limits as the other archive handlers.
+- [2026.12.01]: Added support for scanning files compressed with the Unix "compress" utility (.Z, .tar.Z, .taz), using a decoder written in PHP, with the same size and time limits as the other decompressors.
+- [2026.12.01]: Added support for zisofs-compressed files inside ISO 9660 images (files are scanned decompressed, with the same size limits as other archive content).
+- [2026.12.01]: Added support for scanning LHA/LZH archives (header levels 0–3; methods -lh0-, -lh4- to -lh7- and -lz4-), using a decoder written in PHP, with the same size and time limits as the other archive handlers.
+- [2026.12.01]: Tar handling now supports GNU, PAX and V7 archives (long names, base-256 sizes), and tar, zip and rar content is limited in size by `max_decompressed_entry_size` and `max_decompressed_total_size`; rar entries sharing a name are all scanned.
+- [2026.12.02]: Password-protected legacy Word, Excel and PowerPoint files (.doc, .xls, .ppt) are now recognised as encrypted, and their scans are marked as partial.
+
+### v3.9.1
+
+#### Bugs fixed.
+- [2026.12.06]: At the beginning of a new scan, attempting to read a non-existent signature file could trigger a fatal error at `organiseSigFiles`, causing the scan to fail and, if running in CLI mode at the time, the CLI loop to prematurely terminate; Fixed.
+- [2026.12.06]: Fixed PHP errors logged when scanning a directory containing archives (quine detection assumed archives start at depth zero).
+
+#### Other changes.
+- [2026.12.04]: Archive chameleon attack detection now also covers 7z, xz, zstd, lz4, lzip, cab, ar/deb, lha/lzh, tgz, tbz, txz, tzst, jar, war, ear, apk and aar, and office document chameleon attack detection now also covers OOXML (docx, xlsx, pptx and variants) and OpenDocument (odt, ods, odp and variants) files.
+- [2026.12.07]: Made offset parsing in signatures robust against unexpected data (e.g., "SL+0,4000"), and added a safeguard for regular expression signatures containing very large repeat counts that PCRE can't compile (these would previously never match).

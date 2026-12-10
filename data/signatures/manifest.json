@@ -1,0 +1,310 @@
+{
+    "clamav.cedb": {
+        "header": "cGhwTXVzc2VssA==",
+        "size": 1416,
+        "sha256": "2cc57854c51d12b2ee84675586b51a089960725062e45a0b34210bbcee43859b",
+        "version": "2020.184.411",
+        "timemodified": 1796899957
+    },
+    "clamav.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 482307,
+        "sha256": "f92fc0a5e26831249664e0b6ac7b7021b36946ba8c461647b02f42c00e06fcca",
+        "version": "2026.339.607",
+        "timemodified": 1796899959
+    },
+    "clamav.fdb": {
+        "header": "cGhwTXVzc2VsEA==",
+        "size": 4461,
+        "sha256": "51bac01293df543cfd427cb85f9e67ff5295115f522982690afd93027371eb13",
+        "version": "2019.237.608",
+        "timemodified": 1796899961
+    },
+    "clamav.hdb": {
+        "header": "cGhwTXVzc2VsIA==",
+        "size": 1126070,
+        "sha256": "def8dedbebdea38556a03a2a110d49ce978f149d4a1b1f69aa4656f40565618f",
+        "version": "2026.339.607",
+        "timemodified": 1796899963
+    },
+    "clamav.htdb": {
+        "header": "cGhwTXVzc2VscA==",
+        "size": 834758,
+        "sha256": "47a0e4dc2ce194715e9890d21c2b468cca0e81c8a09111bc7306f09b76a55ff6",
+        "version": "2026.339.607",
+        "timemodified": 1796899964
+    },
+    "clamav.ndb": {
+        "header": "cGhwTXVzc2VsUA==",
+        "size": 298042,
+        "sha256": "e5e77782118a72e12c547962bac121644d80926a5fe0c14f00a83b7c0256ea2c",
+        "version": "2026.339.607",
+        "timemodified": 1796899966
+    },
+    "clamav_elf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 12049,
+        "sha256": "53cd0d1a509d72a97da2a6cfb3bf98ead1f1d6f500665e26a1cfe12700ae59a5",
+        "version": "2026.339.607",
+        "timemodified": 1796899972
+    },
+    "clamav_elf_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 3745,
+        "sha256": "b688f08298bd0fd5281826f7355287b70ac79fc575c761dc36947591d31d3a5b",
+        "version": "2026.339.607",
+        "timemodified": 1796899974
+    },
+    "clamav_email.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 138468,
+        "sha256": "d3676bd845f0efcc67eb92f002e94556ed902a6ce9cb464a681f01f4ca71da74",
+        "version": "2026.339.607",
+        "timemodified": 1796899974
+    },
+    "clamav_email_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 101650,
+        "sha256": "1e0ae340e848007aa39e6e1a69edefd9a6b54ad811863ec397a14db26456c23f",
+        "version": "2026.339.607",
+        "timemodified": 1796899975
+    },
+    "clamav_graphics.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 1695,
+        "sha256": "6132ce9a2f373145063fee2ebbf45e4b95f7c82f043007b831ae16612e5be0f4",
+        "version": "2026.339.607",
+        "timemodified": 1796899976
+    },
+    "clamav_graphics_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 596,
+        "sha256": "27a42a0f94e6e229853c88e280172d3c1f92eb996f06d9d747a210e2d05f64f6",
+        "version": "2026.339.607",
+        "timemodified": 1796899977
+    },
+    "clamav_java.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 13427,
+        "sha256": "ec4fe6260d1cc3b137f8fa8d05545ed094f2177387174ac2c2e9a5c6293c7224",
+        "version": "2026.339.607",
+        "timemodified": 1796899978
+    },
+    "clamav_java_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 6079,
+        "sha256": "54d28bc706b737c701d7df94d32ff6fd65cd40410f8c8cd1e3dc07728cf740d2",
+        "version": "2026.339.607",
+        "timemodified": 1796899978
+    },
+    "clamav_ole.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 309961,
+        "sha256": "5bb01166b41ec470801998130cc9a653ea7186dbdc3173a3c6c9432ee6bb3526",
+        "version": "2026.339.607",
+        "timemodified": 1796899979
+    },
+    "clamav_ole_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 31530,
+        "sha256": "e29495f59eed522070cefd72fe109694fdf3070a78b81466c67a3383163d1914",
+        "version": "2026.339.607",
+        "timemodified": 1796899980
+    },
+    "clamav_pdf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 12197,
+        "sha256": "1cab034e42b8380928de2ceba6163b8608a02164683d0cb4e0a2dbe3b6a383d9",
+        "version": "2026.339.607",
+        "timemodified": 1796899981
+    },
+    "clamav_pdf_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 8919,
+        "sha256": "7c7ecfe8e3ef067848579f83edf0d980f399cf00c0be756f63cd2a5ce33f3ac7",
+        "version": "2026.339.607",
+        "timemodified": 1796899982
+    },
+    "clamav_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 28576,
+        "sha256": "ec0f776e52034002c160718815d2f50ce764c77cef9aad6888fbb0af220f486f",
+        "version": "2026.339.607",
+        "timemodified": 1796899960
+    },
+    "clamav_regex.htdb": {
+        "header": "cGhwTXVzc2VsgA==",
+        "size": 336111,
+        "sha256": "286df12207a67491c6824e794b3b602dc3093e0401ace03db00da0992bd21d3f",
+        "version": "2026.339.607",
+        "timemodified": 1796899965
+    },
+    "clamav_regex.ndb": {
+        "header": "cGhwTXVzc2VsYA==",
+        "size": 51949,
+        "sha256": "8486e32d9cb8da87e4bd2d3d98a249438559f7d9067396959f8780588616f606",
+        "version": "2026.339.607",
+        "timemodified": 1796899967
+    },
+    "clamav_swf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 53663,
+        "sha256": "0fec61524d53cb3e6ec2cd84a666caa85641f386ddebf921de21b072f546de35",
+        "version": "2026.339.607",
+        "timemodified": 1796899983
+    },
+    "clamav_swf_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 16179,
+        "sha256": "756f042aac6d695bfdf732a62d3dbf25acf684defa6fefc2fb975e52e663f817",
+        "version": "2026.339.607",
+        "timemodified": 1796899984
+    },
+    "phpmussel.cedb": {
+        "header": "cGhwTXVzc2VssA==",
+        "size": 95475,
+        "sha256": "ffcc4530104217cca745dfd225e3a2fc50a3fa4a861c23726211461f6705f18d",
+        "version": "2026.329.2",
+        "timemodified": 1796899958
+    },
+    "phpmussel.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 50271,
+        "sha256": "42f66a36fb40ce0c5b22b6275a7d6987d0aec290d85f9bacc7e8d73a9111d4b9",
+        "version": "2026.329.0",
+        "timemodified": 1796899959
+    },
+    "phpmussel.fdb": {
+        "header": "cGhwTXVzc2VsEA==",
+        "size": 52693,
+        "sha256": "6e7b69e770853658bb6bb0c4d92ead6290d541935e8f67f33a63c68290240463",
+        "version": "2024.80.0",
+        "timemodified": 1796899961
+    },
+    "phpmussel.hdb": {
+        "header": "cGhwTXVzc2VsIA==",
+        "size": 1036,
+        "sha256": "5d6ad2bd5b8cbba64c907bbfc8799391a4d1770f26ac9bf616186e17b019ff6e",
+        "version": "2026.115.0",
+        "timemodified": 1796899963
+    },
+    "phpmussel.htdb": {
+        "header": "cGhwTXVzc2VscA==",
+        "size": 7392,
+        "sha256": "cce737ea537f23b974a19aaff7fa4c6422e88b99edbc82c4877ec8816ee3d418",
+        "version": "2025.136.0",
+        "timemodified": 1796899964
+    },
+    "phpmussel.medb": {
+        "header": "cGhwTXVzc2VskA==",
+        "size": 91286,
+        "sha256": "a4d1814212d10d1c8ffccd3ba263b35d67490cf43e845c88498a0c7adcbbfd99",
+        "version": "2019.237.608",
+        "timemodified": 1796899966
+    },
+    "phpmussel.ndb": {
+        "header": "cGhwTXVzc2VsUA==",
+        "size": 41124,
+        "sha256": "79f47751621201093f925d7a5343327bc4cbff0a07516893ba81dfa65978e54b",
+        "version": "2024.287.0",
+        "timemodified": 1796899967
+    },
+    "phpmussel.udb": {
+        "header": "cGhwTXVzc2VswA==",
+        "size": 5438377,
+        "sha256": "5db7a70f36f7b0a8c503b944e6dc0a96780f00b12cde56c7900327405fed9fe0",
+        "version": "2026.236.0",
+        "timemodified": 1796899971
+    },
+    "phpmussel_elf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 883,
+        "sha256": "9a240cfb1e18159241f211c1526400a3113b8455b3d4ec5b70820299e4d53596",
+        "version": "2019.237.608",
+        "timemodified": 1796899973
+    },
+    "phpmussel_email.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 15586,
+        "sha256": "45eba0a1a67fa1184727b1fa47506540879459f4160763197fda2c21e8681854",
+        "version": "2019.237.608",
+        "timemodified": 1796899975
+    },
+    "phpmussel_email_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 2257,
+        "sha256": "d23af26558eb2d2a17024bfd127155bd85578841b78107b1d4306b9add8fdb5b",
+        "version": "2019.237.608",
+        "timemodified": 1796899976
+    },
+    "phpmussel_graphics.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 4831,
+        "sha256": "618a073b850eba86fd62320a021a5397e273f6effd5416b1ae61c85f7cb83285",
+        "version": "2024.287.0",
+        "timemodified": 1796899977
+    },
+    "phpmussel_graphics_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 84,
+        "sha256": "83f70b6b3338c968f4f5d7acb63b2d93f3155b11f5475d8a53c07e22faf115fa",
+        "version": "2025.300.0",
+        "timemodified": 1796899977
+    },
+    "phpmussel_ole.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 1725,
+        "sha256": "576723eb267e3869bdfb240cef3e7b720b06658ef66cda9db5dd24d4e854ad0c",
+        "version": "2026.66.0",
+        "timemodified": 1796899980
+    },
+    "phpmussel_ole_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 93,
+        "sha256": "fa2c84a5483818daa2fb07b083f321e2cfa3a5caa31a19e9b07e371d01ab44ed",
+        "version": "2020.154.505",
+        "timemodified": 1796899981
+    },
+    "phpmussel_pdf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 1000,
+        "sha256": "d207fb729b8ef0244719614c25877feb9fbf7f166ad80aff25d8524bde68fd18",
+        "version": "2019.237.608",
+        "timemodified": 1796899982
+    },
+    "phpmussel_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 4943,
+        "sha256": "bf5ee258895fa0c5dd5ab9b455cf45e7fa5da9c9fa30ea8860d489d1041ffc20",
+        "version": "2019.237.608",
+        "timemodified": 1796899960
+    },
+    "phpmussel_regex.htdb": {
+        "header": "cGhwTXVzc2VsgA==",
+        "size": 403,
+        "sha256": "dad38e1c065be7e4d3353806d5d7490df6b8d6056b1510c3e01098da22126fdf",
+        "version": "2019.237.608",
+        "timemodified": 1796899965
+    },
+    "phpmussel_regex.ndb": {
+        "header": "cGhwTXVzc2VsYA==",
+        "size": 8901,
+        "sha256": "ec1e9e016e892d9ef936834bf91f3a10ee950fae4da0e32e5370c7936ac0f934",
+        "version": "2019.237.608",
+        "timemodified": 1796899968
+    },
+    "phpmussel_swf.db": {
+        "header": "cGhwTXVzc2VsMA==",
+        "size": 291,
+        "sha256": "8f5ab24da6c33a0a43cfca737086284b0dce6278e73944fd737a6bab6eb2cb39",
+        "version": "2019.237.608",
+        "timemodified": 1796899983
+    },
+    "phpmussel_swf_regex.db": {
+        "header": "cGhwTXVzc2VsQA==",
+        "size": 155,
+        "sha256": "a26ffc97e2ab55dae21036491c94a8769ff88cdcf38b0e73b4dbe2c74ad712cb",
+        "version": "2019.237.608",
+        "timemodified": 1796899984
+    }
+}

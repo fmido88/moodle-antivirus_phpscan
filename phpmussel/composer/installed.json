@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "maikuolan/common",
-            "version": "v2.14.0",
-            "version_normalized": "2.14.0.0",
+            "version": "v2.16.3",
+            "version_normalized": "2.16.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Maikuolan/Common.git",
-                "reference": "726afbf426f932964c304c99ab2e6e4172ce73ac"
+                "reference": "85c70188697a037f1a96cc3746ea3efdf5c74314"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Maikuolan/Common/zipball/726afbf426f932964c304c99ab2e6e4172ce73ac",
-                "reference": "726afbf426f932964c304c99ab2e6e4172ce73ac",
+                "url": "https://api.github.com/repos/Maikuolan/Common/zipball/85c70188697a037f1a96cc3746ea3efdf5c74314",
+                "reference": "85c70188697a037f1a96cc3746ea3efdf5c74314",
                 "shasum": ""
             },
             "require": {
@@ -20,7 +20,12 @@
                 "ext-pcre": "*",
                 "php": ">=7.2.0"
             },
-            "time": "2025-07-02T16:21:02+00:00",
+            "suggest": {
+                "ext-apcu": ">=4",
+                "ext-curl": "*",
+                "php": ">=8"
+            },
+            "time": "2026-12-08T09:38:46+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -41,7 +46,7 @@
                 "yaml"
             ],
             "support": {
-                "docs": "https://github.com/Maikuolan/Common/tree/v2/_docs",
+                "docs": "https://github.com/Maikuolan/Common/tree/v2/docs",
                 "issues": "https://github.com/Maikuolan/Common/issues",
                 "rss": "https://github.com/Maikuolan/Common/releases.atom",
                 "source": "https://github.com/Maikuolan/Common"
@@ -64,22 +69,22 @@
         },
         {
             "name": "phpmussel/core",
-            "version": "v3.6.2",
-            "version_normalized": "3.6.2.0",
+            "version": "v3.9.1",
+            "version_normalized": "3.9.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpMussel/Core.git",
-                "reference": "c1bf8872e34ba8ff603059d7510e5187ab99d894"
+                "reference": "9c6b60910e284b73bb3725e7c8b469b553e88b09"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpMussel/Core/zipball/c1bf8872e34ba8ff603059d7510e5187ab99d894",
-                "reference": "c1bf8872e34ba8ff603059d7510e5187ab99d894",
+                "url": "https://api.github.com/repos/phpMussel/Core/zipball/9c6b60910e284b73bb3725e7c8b469b553e88b09",
+                "reference": "9c6b60910e284b73bb3725e7c8b469b553e88b09",
                 "shasum": ""
             },
             "require": {
                 "ext-pcre": "*",
-                "maikuolan/common": "^2.12.2",
+                "maikuolan/common": "^2.16.2",
                 "php": ">=7.2.0"
             },
             "suggest": {
@@ -90,7 +95,7 @@
                 "ext-rar": "*",
                 "ext-zip": "*"
             },
-            "time": "2025-06-10T13:08:09+00:00",
+            "time": "2026-12-07T03:58:28+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -138,6 +143,6 @@
             "install-path": "../phpmussel/core"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }

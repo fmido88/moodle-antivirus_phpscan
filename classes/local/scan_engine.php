@@ -133,7 +133,7 @@ class scan_engine {
         // Size limits are enforced by the plugin; never block a file only because it is large.
         $loader->Configuration['files']['filesize_limit'] = 0;
         $loader->Configuration['files']['filesize_response'] = false;
-        // phpMussel's default blacklist blocks common course files (js, ico, sql, php ...). Moodle already
+        // The phpMussel default blacklist blocks common course files (js, ico, sql, php ...). Moodle already
         // restricts upload types per context, so only block what the admin lists.
         $loader->Configuration['files']['filetype_blacklist'] = self::clean_extension_list(
             (string)get_config('antivirus_phpscan', 'blockedextensions'));
@@ -183,7 +183,7 @@ class scan_engine {
         // The library only loads patterns from plain files next to its source; inject the decoded ones.
         $inject = function (array $patterns): void {
             foreach ($patterns as $property => $list) {
-                $this->$property = $list;
+                $this->$property = $list; // phpcs:ignore Squiz.Scope.StaticThisUsage.Found
             }
         };
         \Closure::bind($inject, $scanner, \MalwareScanner::class)($patterns);
@@ -370,7 +370,7 @@ class scan_engine {
      */
     public static function scan_mussel(string $path, ?string $filename = null): array {
         $scanner = self::get_mussel();
-        // phpMussel expects PHP warnings raised while parsing hostile files to be collected, not reported.
+        // The phpMussel library expects PHP warnings raised while parsing hostile files to be collected, not reported.
         $errors = &self::$loader->Errors;
         set_error_handler(function ($errno, $errstr, $errfile, $errline) use (&$errors) {
             $errors[] = [$errno, $errstr, $errfile, $errline];

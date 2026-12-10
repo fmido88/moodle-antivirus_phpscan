@@ -1,0 +1,1 @@
+antivirus_phpscan behat fixture - harmless test content

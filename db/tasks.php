@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/*
+/**
  * Scheduled task definitions for antivirus_phpscan
  *
  * Documentation: {@link https://moodledev.io/docs/apis/subsystems/task/scheduled}
@@ -31,8 +31,17 @@ $tasks = [
     [
         'classname' => 'antivirus_phpscan\\task\\scan',
         'blocking'  => 0,
-        'minute'    => '0',
-        'hour'      => '*/4',
+        'minute'    => 'R',
+        'hour'      => '*/2',
+        'day'       => '*',
+        'dayofweek' => '*',
+        'month'     => '*',
+    ],
+    [
+        'classname' => 'antivirus_phpscan\\task\\update_signatures',
+        'blocking'  => 0,
+        'minute'    => 'R',
+        'hour'      => 'R',
         'day'       => '*',
         'dayofweek' => '*',
         'month'     => '*',

@@ -72,7 +72,8 @@ class updater {
         $body = $curl->get($url, [], ['CURLOPT_TIMEOUT' => 300, 'CURLOPT_CONNECTTIMEOUT' => 20]);
         $info = $curl->get_info();
         if ($curl->get_errno() || empty($info['http_code']) || $info['http_code'] != 200 || !is_string($body)) {
-            throw new \moodle_exception('error:download', 'antivirus_phpscan', '', $url . ' (' . ($curl->error ?: ($info['http_code'] ?? '?')) . ')');
+            $reason = $curl->error ?: ($info['http_code'] ?? '?');
+            throw new \moodle_exception('error:download', 'antivirus_phpscan', '', $url . ' (' . $reason . ')');
         }
         return $body;
     }
@@ -103,7 +104,7 @@ class updater {
             $from = $entry['Files']['From'][0] ?? '';
             $to = $entry['Files']['To'][0] ?? '';
             $checksum = $entry['Files']['Checksum'][0] ?? '';
-            if (!is_string($name) || strpos($to, 'signatures/') !== 0 || basename($to) !== $name
+            if (!is_string($name) || $to !== 'signatures/' . $name
                     || !signature_store::valid_name($name) || strpos($from, 'https://') !== 0) {
                 continue;
             }

@@ -16,25 +16,31 @@
 
 namespace antivirus_phpscan\task;
 
-use antivirus_phpscan\scanner;
-use antivirus_phpscan\scans;
-use core_php_time_limit;
-use MalwareScanner;
-use RoundingMode;
-
-defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/../../scr34m/php-malware-scanner/scan.php');
+use antivirus_phpscan\local\file_walker;
+use antivirus_phpscan\local\findings;
+use antivirus_phpscan\local\scan_engine;
 
 /**
- * Class scan
+ * Scheduled scan of the Moodle code (and optionally moodledata folders) for malware.
+ *
+ * A pass walks every configured root. The first pass checks every file; later passes only
+ * check files changed since the previous pass started. Each run stops after the configured
+ * time limit and the next run continues from where it stopped.
  *
  * @package    antivirus_phpscan
  * @copyright  2025 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class scan extends \core\task\scheduled_task {
+    /** Plugin config component. */
+    const COMPONENT = 'antivirus_phpscan';
+
+    /** @var int|null Test override of the current time. */
+    public ?int $now = null;
+
     /**
      * Return the task name.
+     *
      * @return string
      */
     public function get_name() {
@@ -42,67 +48,112 @@ class scan extends \core\task\scheduled_task {
     }
 
     /**
-     * Execute scanning the files.
+     * Run one batch of the scan.
      */
     public function execute() {
-        core_php_time_limit::raise();
-        raise_memory_limit(MEMORY_HUGE);
-        $lastscan = (int)get_config('antivirus_phpscan', 'lastscan');
-        $start = time();
-
-        $files = self::get_files($lastscan);
-
-        $scanner = scans::get_malware_scanner();
-        $problems = [];
-        foreach ($files as $file) {
-            $infected = $scanner->scan($file);
-            if ($infected) {
-                $problems[] = $infected;
-            }
-        }
-
-        mtrace("Infected files: " . count($problems));
-        foreach($problems as $in) {
-            // Todo: save files to log table.
-            mtrace($in);
-        }
-
-        set_config('lastscan', $start, 'antivirus_phpscan');
-    }
-
-    public static function get_files($timemodified) {
-        global $CFG;
-        $dirs = array_merge(glob($CFG->dataroot . '/*'), glob($CFG->dirroot . '/*'));
-
-        $timemodified = floor($timemodified / 100) * 100;
-        foreach ($dirs as $dir) {
-            self::check_dir_r($dir, $timemodified, $files);
-        }
-
-        return array_unique($files);
-    }
-
-    public static function get_white_list() {
-        global $CFG;
-        $relativepaths = [
-
-        ];
-    }
-    protected static function check_dir_r($path, $timemodified, &$files = []) {
-        if (is_file($path)) {
-            if (filemtime($path) >= $timemodified) {
-                $files[] = $path;
-            }
+        if (get_config(self::COMPONENT, 'scanenabled') === '0') {
+            mtrace('Scheduled scan is disabled.');
             return;
         }
+        \core_php_time_limit::raise();
+        raise_memory_limit(MEMORY_EXTRA);
 
-        $dir = dir($path);
-        while (false !== ($entry = $dir->read())) {
-            if ($entry == '.' || $entry == '..') {
+        $now = $this->now ?? time();
+        $limit = (int)(get_config(self::COMPONENT, 'scanbatchlimit') ?: 600);
+        $deadline = microtime(true) + max(1, $limit);
+
+        $cursor = get_config(self::COMPONENT, 'scancursor') ?: null;
+        $passstart = (int)get_config(self::COMPONENT, 'scanpassstart');
+        if (!$cursor || !$passstart) {
+            $passstart = $now;
+            set_config('scanpassstart', $passstart, self::COMPONENT);
+            mtrace('Starting a new scan pass.');
+        } else {
+            mtrace('Resuming scan pass started ' . userdate($passstart));
+        }
+        // Files changed before the previous pass started were already checked.
+        $since = (int)get_config(self::COMPONENT, 'lastscan');
+
+        $engines = [scan_engine::ENGINE_PATTERNS];
+        if (get_config(self::COMPONENT, 'scanusemussel')) {
+            $engines[] = scan_engine::ENGINE_MUSSEL;
+        }
+
+        $walker = file_walker::from_config();
+        $stats = ['checked' => 0, 'found' => 0, 'new' => 0, 'errors' => 0];
+        $completed = true;
+        foreach ($walker->files($cursor) as $position => $path) {
+            if (microtime(true) > $deadline) {
+                $completed = false;
+                break;
+            }
+            $cursor = $position;
+            if ($since && max((int)@filemtime($path), (int)@filectime($path)) < $since) {
                 continue;
             }
-            $fullpath = $path . DIRECTORY_SEPARATOR . $entry;
-            self::check_dir_r($fullpath, $timemodified, $files);
+            if (!in_array(scan_engine::ENGINE_MUSSEL, $engines, true) && !scan_engine::wants_patterns($path)) {
+                continue;
+            }
+            $stats['checked']++;
+            try {
+                $detections = scan_engine::scan_file($path, basename($path), $engines);
+            } catch (\Throwable $e) {
+                $stats['errors']++;
+                mtrace('Error scanning ' . $path . ': ' . $e->getMessage());
+                continue;
+            }
+            if ($detections) {
+                $stats['found']++;
+                if (findings::record($path, $detections)) {
+                    $stats['new']++;
+                    mtrace('Suspicious: ' . $path . "\n  " . str_replace("\n", "\n  ", scan_engine::describe($detections)));
+                }
+            } else {
+                findings::clear($path);
+            }
+        }
+
+        if ($completed) {
+            set_config('lastscan', $passstart, self::COMPONENT);
+            unset_config('scancursor', self::COMPONENT);
+            unset_config('scanpassstart', self::COMPONENT);
+            mtrace('Scan pass completed.');
+        } else {
+            set_config('scancursor', $cursor, self::COMPONENT);
+            mtrace('Time limit reached; the next run continues after ' . $cursor);
+        }
+        mtrace(sprintf('Checked %d file(s), %d suspicious, %d new, %d error(s).',
+            $stats['checked'], $stats['found'], $stats['new'], $stats['errors']));
+
+        if ($stats['new']) {
+            self::notify_admins(findings::count());
+        }
+    }
+
+    /**
+     * Send the findings notification to site administrators.
+     *
+     * @param int $count Findings waiting for review.
+     */
+    public static function notify_admins(int $count): void {
+        global $SITE;
+        $url = new \moodle_url('/lib/antivirus/phpscan/report.php');
+        $a = (object)['count' => $count, 'site' => format_string($SITE->fullname), 'url' => $url->out(false)];
+        foreach (get_admins() as $admin) {
+            $message = new \core\message\message();
+            $message->component = self::COMPONENT;
+            $message->name = 'findings';
+            $message->userfrom = \core_user::get_noreply_user();
+            $message->userto = $admin;
+            $message->subject = get_string('notification:findingssubject', self::COMPONENT, $count);
+            $message->fullmessage = get_string('notification:findings', self::COMPONENT, $a);
+            $message->fullmessageformat = FORMAT_PLAIN;
+            $message->fullmessagehtml = '';
+            $message->smallmessage = $message->subject;
+            $message->notification = 1;
+            $message->contexturl = $url->out(false);
+            $message->contexturlname = get_string('report', self::COMPONENT);
+            message_send($message);
         }
     }
 }

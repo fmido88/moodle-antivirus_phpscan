@@ -118,7 +118,9 @@ class signature_stream {
      * @return string
      */
     public function stream_read($count): string {
-        if ($this->data === null && $this->position + $count <= strlen($this->header)) {
+        if ($this->data === null && $this->position < strlen($this->header)) {
+            // PHP asks user streams for 8 KB chunks; a short read of the header lets phpMussel
+            // classify the file (it reads 10 bytes) without decoding it. Further reads decode.
             $chunk = substr($this->header, $this->position, $count);
         } else {
             if ($this->data === null) {

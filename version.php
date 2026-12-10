@@ -25,7 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'antivirus_phpscan';
-$plugin->release      = '1.0';
-$plugin->version      = 2025080502;
-$plugin->requires     = 2024042201;
-$plugin->maturity     = MATURITY_BETA;
+$plugin->release      = '2.0';
+$plugin->version      = 2026121000;
+$plugin->requires     = 2024042200;
+$plugin->supported    = [404, 502];
+$plugin->maturity     = MATURITY_STABLE;

@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>phpmussel/phpmussel/core</location>
+    <name>phpMussel core</name>
+    <description>Signature based malware scanner library.</description>
+    <version>3.9.1</version>
+    <license>GPL</license>
+    <licenseversion>2.0+</licenseversion>
+  </library>
+  <library>
+    <location>phpmussel/maikuolan/common</location>
+    <name>Maikuolan common classes</name>
+    <description>Common classes used by phpMussel.</description>
+    <version>2.16.3</version>
+    <license>GPL</license>
+    <licenseversion>2.0+</licenseversion>
+  </library>
+  <library>
+    <location>phpmussel/composer</location>
+    <name>Composer autoloader</name>
+    <description>Generated Composer autoloader for the bundled libraries.</description>
+    <version>2</version>
+    <license>MIT</license>
+  </library>
+  <library>
+    <location>scr34m/php-malware-scanner</location>
+    <name>PHP malware scanner</name>
+    <description>Pattern based scanner for PHP web shells (scr34m/php-malware-scanner).</description>
+    <version>1.1.0</version>
+    <license>GPL</license>
+    <licenseversion>3.0</licenseversion>
+  </library>
+  <library>
+    <location>data/signatures</location>
+    <name>phpMussel signatures</name>
+    <description>ClamAV derived and phpMussel signature files (phpMussel/Signatures), stored encoded.</description>
+    <version>bundled</version>
+    <license>GPL</license>
+    <licenseversion>2.0</licenseversion>
+  </library>
+  <library>
+    <location>data/patterns</location>
+    <name>PHP malware scanner patterns</name>
+    <description>Pattern files of scr34m/php-malware-scanner, stored encoded.</description>
+    <version>bundled</version>
+    <license>GPL</license>
+    <licenseversion>3.0</licenseversion>
+  </library>
+</libraries>

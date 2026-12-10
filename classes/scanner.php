@@ -16,27 +16,25 @@
 
 namespace antivirus_phpscan;
 
-use MalwareScanner;
-
-defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/../scr34m/php-malware-scanner/scan.php');
+use antivirus_phpscan\local\scan_engine;
 
 /**
- * Class scannar
+ * Antivirus scanner using the bundled pure PHP engines (phpMussel and the scr34m pattern scanner).
  *
  * @package    antivirus_phpscan
  * @copyright  2025 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class scanner extends \core\antivirus\scanner {
-
     /**
      * Are the antivirus settings configured?
-     * We use internal php code and no need for configurations.
-     * @return true
+     *
+     * The engines run in PHP; at least one engine must be enabled.
+     *
+     * @return bool
      */
     public function is_configured() {
-        return true;
+        return !empty(scan_engine::enabled_engines());
     }
 
     /**
@@ -48,21 +46,28 @@ class scanner extends \core\antivirus\scanner {
      */
     public function scan_file($file, $filename) {
         try {
-            scans::log("Scanning file: {$filename}");
-            $results = scans::scan_files([$filename => $file]);
-
-            if (empty($results)) {
-                return self::SCAN_RESULT_OK;
-            }
-
-            $this->set_scanning_notice(implode(",\n", $results));
-            return self::SCAN_RESULT_FOUND;
+            $detections = scan_engine::scan_file($file, $filename);
         } catch (\Throwable $e) {
             $this->set_scanning_notice($e->getMessage());
-            scans::log("Error scanning file: {$filename}. Error: " . $e->getMessage());
-            scans::log($e->getTraceAsString());
-
+            debugging('antivirus_phpscan: error scanning ' . $filename . ': ' . $e->getMessage(), DEBUG_DEVELOPER);
             return self::SCAN_RESULT_ERROR;
         }
+        if (empty($detections)) {
+            return self::SCAN_RESULT_OK;
+        }
+        $this->set_scanning_notice(scan_engine::describe($detections));
+        return self::SCAN_RESULT_FOUND;
+    }
+
+    /**
+     * Scan data (for example text submitted in an editor).
+     *
+     * @param string $data
+     * @return int Scanning result constants.
+     */
+    public function scan_data($data) {
+        $file = make_request_directory() . '/data';
+        file_put_contents($file, $data);
+        return $this->scan_file($file, 'data');
     }
 }

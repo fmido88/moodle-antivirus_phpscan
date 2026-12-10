@@ -26,4 +26,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'PHP Scan';
+$string['privacy:metadata'] = 'The PHP Scan antivirus plugin does not store any personal data.';
 $string['scansystem'] = 'Scan system files';

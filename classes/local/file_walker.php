@@ -33,13 +33,21 @@ class file_walker {
     /** @var string[] fnmatch patterns relative to the root. */
     private array $excludes;
 
+    /** @var string[] Absolute directories that are never entered. */
+    private array $skipdirs;
+
+    /** Folders of moodledata that only hold temporary or generated data. */
+    const DATAROOT_SKIP = ['cache', 'localcache', 'sessions', 'trashdir', 'lock', 'antivirus_phpscan'];
+
     /**
      * Constructor.
      *
      * @param string[] $roots
      * @param string[] $excludes
+     * @param string[] $skipdirs
      */
-    public function __construct(array $roots, array $excludes = []) {
+    public function __construct(array $roots, array $excludes = [], array $skipdirs = []) {
+        $this->skipdirs = array_map([self::class, 'normalise'], $skipdirs);
         $this->roots = array_values(array_unique(array_map([self::class, 'normalise'], $roots)));
         $this->excludes = array_values(array_filter(array_map('trim', $excludes)));
     }
@@ -66,7 +74,8 @@ class file_walker {
         }
         $excludes = get_config('antivirus_phpscan', 'scanexclude');
         $excludes = ($excludes === false || $excludes === null) ? self::default_excludes() : $excludes;
-        return new self($roots, preg_split('~\R~', $excludes));
+        $skipdirs = array_map(fn($dir) => $CFG->dataroot . '/' . $dir, self::DATAROOT_SKIP);
+        return new self($roots, preg_split('~\R~', $excludes), $skipdirs);
     }
 
     /**
@@ -75,9 +84,8 @@ class file_walker {
      * @return string
      */
     public static function default_excludes(): string {
-        return implode("\n", ['.git/*', '*/.git/*', 'node_modules/*', '*/node_modules/*', 'cache/*', 'localcache/*',
-            'sessions/*', 'trashdir/*', 'lock/*', 'antivirus_phpscan/*', 'lib/antivirus/phpscan/data/*',
-            'public/lib/antivirus/phpscan/data/*']);
+        return implode("\n", ['.git/*', '*/.git/*', 'node_modules/*', '*/node_modules/*',
+            'lib/antivirus/phpscan/data/*', 'public/lib/antivirus/phpscan/data/*']);
     }
 
     /**
@@ -186,7 +194,7 @@ class file_walker {
             if ($after !== null) {
                 // Skip entries that sort before the cursor; descend into the directory containing it.
                 if ($isdir && strncmp($after, $path . '/', strlen($path) + 1) === 0) {
-                    if (!$this->is_excluded($rel, true)) {
+                    if (!$this->is_excluded($rel, true) && !in_array($path, $this->skipdirs, true)) {
                         yield from $this->walk($root, $rel, $after);
                     }
                     $after = null;
@@ -198,7 +206,7 @@ class file_walker {
                 }
                 $after = null;
             }
-            if ($this->is_excluded($rel, $isdir)) {
+            if ($this->is_excluded($rel, $isdir) || ($isdir && in_array($path, $this->skipdirs, true))) {
                 continue;
             }
             if ($isdir) {

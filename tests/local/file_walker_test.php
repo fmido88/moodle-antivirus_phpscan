@@ -331,12 +331,22 @@ final class file_walker_test extends \advanced_testcase {
     }
 
     /**
+     * Absolute skip folders are not entered, folders with the same name elsewhere are.
+     */
+    public function test_skip_dirs(): void {
+        $walker = new file_walker([$this->root], [], [$this->root . '/sub']);
+        $files = array_values(iterator_to_array($walker->files(), true));
+        $this->assertNotContains($this->root . '/sub/z.txt', $files);
+        $this->assertContains($this->root . '/skip/x.php', $files);
+    }
+
+    /**
      * The default excludes are one pattern per line.
      */
     public function test_default_excludes(): void {
         $lines = explode("\n", file_walker::default_excludes());
         $this->assertContains('.git/*', $lines);
-        $this->assertContains('antivirus_phpscan/*', $lines);
+        $this->assertNotContains('cache/*', $lines);
         $this->assertSame($lines, array_filter($lines));
     }
 }

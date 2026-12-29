@@ -283,8 +283,7 @@ class scan_engine {
         if (!is_file($path) || !is_readable($path)) {
             throw new \moodle_exception('error:read', 'antivirus_phpscan', '', $filename);
         }
-        $maxsize = (int)get_config('antivirus_phpscan', 'maxfilesize');
-        if ($maxsize > 0 && filesize($path) > $maxsize * 1024 * 1024) {
+        if (self::too_large($path)) {
             return [];
         }
 
@@ -296,6 +295,17 @@ class scan_engine {
             $detections = array_merge($detections, self::scan_mussel(self::with_filename($path, $filename), $filename));
         }
         return $detections;
+    }
+
+    /**
+     * Whether a file is above the configured size limit and so is not scanned.
+     *
+     * @param string $path
+     * @return bool
+     */
+    public static function too_large(string $path): bool {
+        $maxsize = (int)get_config('antivirus_phpscan', 'maxfilesize');
+        return $maxsize > 0 && filesize($path) > $maxsize * 1024 * 1024;
     }
 
     /**
@@ -405,8 +415,12 @@ class scan_engine {
                 'line' => 0,
             ]];
         }
-        if ($worst === -3) {
+        if (in_array(-3, $results, true)) {
             throw new \moodle_exception('error:nosignatures', 'antivirus_phpscan');
+        }
+        // Other "could not scan" results must not count as clean. Encrypted content (-4) cannot be scanned at all.
+        if (array_intersect([0, -1, -2, -5], $results)) {
+            throw new \moodle_exception('error:read', 'antivirus_phpscan', '', $filename ?? basename($path));
         }
         return [];
     }

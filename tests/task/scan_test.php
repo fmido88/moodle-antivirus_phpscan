@@ -221,6 +221,38 @@ final class scan_test extends \advanced_testcase {
     }
 
     /**
+     * A file that is now over the size limit keeps its finding.
+     */
+    public function test_large_file_keeps_finding(): void {
+        $sink = $this->redirectMessages();
+        set_config('maxfilesize', 1, 'antivirus_phpscan');
+        $first = time() + 3600;
+        $this->run_task($first);
+
+        file_put_contents($this->root . '/bad.php', str_repeat(' ', 2 * 1024 * 1024), FILE_APPEND);
+        touch($this->root . '/bad.php', $first + 7200);
+        $this->run_task($first + 10000);
+        $found = $this->get_findings();
+        $this->assertEquals(findings::STATUS_NEW, reset($found)->status);
+        $sink->close();
+    }
+
+    /**
+     * Changing what is scanned checks older files again.
+     */
+    public function test_settings_change_rescans(): void {
+        $sink = $this->redirectMessages();
+        $first = time() + 3600;
+        $this->run_task($first);
+
+        set_config('scanexclude', '', 'antivirus_phpscan');
+        $output = $this->run_task($first + 100);
+        $this->assertStringContainsString('Scan settings changed', $output);
+        $this->assertCount(2, $this->get_findings());
+        $sink->close();
+    }
+
+    /**
      * An interrupted pass resumes after the saved cursor.
      */
     public function test_resume_from_cursor(): void {

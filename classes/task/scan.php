@@ -72,13 +72,24 @@ class scan extends \core\task\scheduled_task {
         } else {
             mtrace('Resuming scan pass started ' . userdate($passstart));
         }
-        // Files changed before the previous pass started were already checked.
-        $since = (int)get_config(self::COMPONENT, 'lastscan');
-
         $engines = [scan_engine::ENGINE_PATTERNS];
         if (get_config(self::COMPONENT, 'scanusemussel')) {
             $engines[] = scan_engine::ENGINE_MUSSEL;
         }
+
+        // A change of what gets scanned means older files have to be checked again.
+        $fingerprint = self::config_fingerprint();
+        $previous = get_config(self::COMPONENT, 'scanfingerprint');
+        if ($previous !== false && $previous !== $fingerprint) {
+            unset_config('lastscan', self::COMPONENT);
+            $cursor = null;
+            $passstart = $now;
+            set_config('scanpassstart', $passstart, self::COMPONENT);
+            mtrace('Scan settings changed: checking every file again.');
+        }
+        set_config('scanfingerprint', $fingerprint, self::COMPONENT);
+        // Files changed before the previous pass started were already checked.
+        $since = (int)get_config(self::COMPONENT, 'lastscan');
 
         $walker = file_walker::from_config();
         $stats = ['checked' => 0, 'found' => 0, 'new' => 0, 'errors' => 0];
@@ -93,6 +104,10 @@ class scan extends \core\task\scheduled_task {
                 continue;
             }
             if (!in_array(scan_engine::ENGINE_MUSSEL, $engines, true) && !scan_engine::wants_patterns($path)) {
+                continue;
+            }
+            if (is_file($path) && scan_engine::too_large($path)) {
+                // Not scanned, so an earlier finding stays as it is.
                 continue;
             }
             $stats['checked']++;
@@ -136,6 +151,16 @@ class scan extends \core\task\scheduled_task {
         if ($stats['new']) {
             self::notify_admins(findings::count());
         }
+    }
+
+    /**
+     * Hash of the settings that decide which files are checked and how.
+     *
+     * @return string
+     */
+    private static function config_fingerprint(): string {
+        $names = ['scanpaths', 'scanexclude', 'scanusemussel', 'patternextensions', 'maxfilesize'];
+        return sha1(json_encode(array_map(fn($name) => (string)get_config(self::COMPONENT, $name), $names)));
     }
 
     /**

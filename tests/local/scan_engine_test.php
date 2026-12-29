@@ -363,6 +363,22 @@ final class scan_engine_test extends \advanced_testcase {
     }
 
     /**
+     * A pattern detection is kept when phpMussel cannot complete the scan.
+     */
+    public function test_pattern_detection_survives_mussel_failure(): void {
+        testing_helper::install_marker_pattern();
+        testing_helper::install_signature();
+        $dir = signature_store::downloaded_dir(signature_store::SET_SIGNATURES);
+        file_put_contents($dir . '/' . testing_helper::SIGNATURE_FILE . '.enc', 'damaged');
+        scan_engine::reset();
+
+        $path = testing_helper::make_file('marker.php', "<?php\n" . testing_helper::MARKER . "\n");
+        $detections = scan_engine::scan_file($path);
+        $this->assertSame([scan_engine::ENGINE_PATTERNS], array_unique(array_column($detections, 'engine')));
+        $this->assertDebuggingNotCalled();
+    }
+
+    /**
      * Scanning with no usable signature files either reports no detection or fails with a clear error.
      *
      * The phpMussel library only reports "no signatures" when it needs a listed file that is missing;

@@ -292,7 +292,14 @@ class scan_engine {
             $detections = array_merge($detections, self::scan_patterns($path));
         }
         if (in_array(self::ENGINE_MUSSEL, $engines, true)) {
-            $detections = array_merge($detections, self::scan_mussel(self::with_filename($path, $filename), $filename));
+            try {
+                $detections = array_merge($detections, self::scan_mussel(self::with_filename($path, $filename), $filename));
+            } catch (\Throwable $e) {
+                // A detection already made counts for more than the second engine failing.
+                if (!$detections) {
+                    throw $e;
+                }
+            }
         }
         return $detections;
     }

@@ -89,10 +89,17 @@ class scanner extends \core\antivirus\scanner {
                 $detections = scan_engine::scan_patterns($file);
             }
             if (in_array(scan_engine::ENGINE_MUSSEL, $engines, true)) {
-                $detections = array_merge(
-                    $detections,
-                    scan_engine::scan_file($file, 'data.txt', [scan_engine::ENGINE_MUSSEL])
-                );
+                try {
+                    $detections = array_merge(
+                        $detections,
+                        scan_engine::scan_file($file, 'data.txt', [scan_engine::ENGINE_MUSSEL])
+                    );
+                } catch (\Throwable $e) {
+                    // A detection already made counts for more than the second engine failing.
+                    if (!$detections) {
+                        throw $e;
+                    }
+                }
             }
             return $detections;
         }, 'data');

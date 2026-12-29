@@ -80,7 +80,9 @@ class scan extends \core\task\scheduled_task {
         // A change of what gets scanned means older files have to be checked again.
         $fingerprint = self::config_fingerprint();
         $previous = get_config(self::COMPONENT, 'scanfingerprint');
-        if ($previous !== false && $previous !== $fingerprint) {
+        // No stored hash after an earlier pass means that pass may have used other defaults.
+        $changed = $previous === false ? (bool)get_config(self::COMPONENT, 'lastscan') : $previous !== $fingerprint;
+        if ($changed) {
             unset_config('lastscan', self::COMPONENT);
             $cursor = null;
             $passstart = $now;

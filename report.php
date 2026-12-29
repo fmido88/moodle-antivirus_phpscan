@@ -64,8 +64,15 @@ if ($filters[$status] === null) {
     $params = ['status' => $filters[$status]];
 }
 $total = $DB->count_records_select(findings::TABLE, $select, $params);
-$records = $DB->get_records_select(findings::TABLE, $select, $params, 'timefound DESC, id DESC', '*',
-    $page * $perpage, $perpage);
+$records = $DB->get_records_select(
+    findings::TABLE,
+    $select,
+    $params,
+    'timefound DESC, id DESC',
+    '*',
+    $page * $perpage,
+    $perpage
+);
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('findings', 'antivirus_phpscan'));
@@ -116,8 +123,10 @@ if (!$records) {
     echo $OUTPUT->paging_bar($total, $page, $perpage, $baseurl);
 
     if (findings::count() > 0) {
-        echo $OUTPUT->single_button(new moodle_url($baseurl, ['action' => 'dismissall', 'sesskey' => sesskey()]),
-            get_string('dismissall', 'antivirus_phpscan'));
+        echo $OUTPUT->single_button(
+            new moodle_url($baseurl, ['action' => 'dismissall', 'sesskey' => sesskey()]),
+            get_string('dismissall', 'antivirus_phpscan')
+        );
     }
 }
 

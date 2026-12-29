@@ -117,8 +117,13 @@ class scan_engine {
 
         // Point SignaturesPath at a real directory for construction (the loader builds paths),
         // then swap it for the decoding stream wrapper.
-        $loader = new mussel_loader(dirname(__DIR__, 2) . '/data/phpmussel.yml',
-            $cachedir, $quarantinedir, $cachedir, $vendordir);
+        $loader = new mussel_loader(
+            dirname(__DIR__, 2) . '/data/phpmussel.yml',
+            $cachedir,
+            $quarantinedir,
+            $cachedir,
+            $vendordir
+        );
         // The loader installs a request-wide error handler that swallows every PHP error; undo that.
         // Scans install their own handler in scan_mussel().
         restore_error_handler();
@@ -141,7 +146,8 @@ class scan_engine {
         // The phpMussel default blacklist blocks common course files (js, ico, sql, php ...). Moodle already
         // restricts upload types per context, so only block what the admin lists.
         $loader->Configuration['files']['filetype_blacklist'] = self::clean_extension_list(
-            (string)get_config('antivirus_phpscan', 'blockedextensions'));
+            (string)get_config('antivirus_phpscan', 'blockedextensions')
+        );
         $loader->Configuration['files']['filetype_greylist'] = '';
 
         self::$loader = $loader;

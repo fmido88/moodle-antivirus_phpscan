@@ -91,8 +91,13 @@ class findings {
      */
     public static function clear(string $path): void {
         global $DB;
-        $DB->set_field_select(self::TABLE, 'status', self::STATUS_RESOLVED,
-            'pathhash = :pathhash AND status = :status', ['pathhash' => sha1($path), 'status' => self::STATUS_NEW]);
+        $DB->set_field_select(
+            self::TABLE,
+            'status',
+            self::STATUS_RESOLVED,
+            'pathhash = :pathhash AND status = :status',
+            ['pathhash' => sha1($path), 'status' => self::STATUS_NEW]
+        );
     }
 
     /**

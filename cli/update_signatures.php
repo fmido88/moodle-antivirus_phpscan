@@ -82,8 +82,13 @@ $signatures = $updater->update_signatures($names, $sigdir, (bool)$options['force
 $patterns = $updater->update_patterns($options['patternsref'], $patdir);
 
 foreach (['signatures' => $signatures, 'patterns' => $patterns] as $label => $result) {
-    mtrace(sprintf('%s: %d updated, %d current, %d failed', $label, count($result['updated']),
-        count($result['current']), count($result['failed'])));
+    mtrace(sprintf(
+        '%s: %d updated, %d current, %d failed',
+        $label,
+        count($result['updated']),
+        count($result['current']),
+        count($result['failed'])
+    ));
     foreach ($result['failed'] as $name => $reason) {
         mtrace("  failed {$name}: {$reason}");
     }

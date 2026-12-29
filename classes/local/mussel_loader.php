@@ -40,8 +40,10 @@ class mussel_loader extends \phpMussel\Core\Loader {
             $this->Events->fireEvent('final');
         }
         // The cache directory (localcache) may have been purged meanwhile; skip writing the cache then.
-        if (isset($this->Cache) && is_string($this->Cache->FFDefault) && $this->Cache->FFDefault !== ''
-                && !is_dir(dirname($this->Cache->FFDefault))) {
+        if (
+            isset($this->Cache) && is_string($this->Cache->FFDefault) && $this->Cache->FFDefault !== ''
+                && !is_dir(dirname($this->Cache->FFDefault))
+        ) {
             $this->Cache->FFDefault = '';
         }
     }

@@ -123,8 +123,13 @@ class scan extends \core\task\scheduled_task {
             set_config('scancursor', $cursor, self::COMPONENT);
             mtrace('Time limit reached; the next run continues after ' . $cursor);
         }
-        mtrace(sprintf('Checked %d file(s), %d suspicious, %d new, %d error(s).',
-            $stats['checked'], $stats['found'], $stats['new'], $stats['errors']));
+        mtrace(sprintf(
+            'Checked %d file(s), %d suspicious, %d new, %d error(s).',
+            $stats['checked'],
+            $stats['found'],
+            $stats['new'],
+            $stats['errors']
+        ));
 
         if ($stats['new']) {
             self::notify_admins(findings::count());

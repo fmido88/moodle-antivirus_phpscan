@@ -95,8 +95,13 @@ final class updater_test extends \advanced_testcase {
     private function serve_catalogue(string $version = '2026.1.1'): void {
         $yaml = "---\n"
             . $this->catalogue_entry('gz.hdb', 'https://example.invalid/gz.hdb.gz', 'signatures/gz.hdb', $version, self::GZ_CONTENT)
-            . $this->catalogue_entry('plain.hdb', 'https://example.invalid/plain.hdb', 'signatures/plain.hdb', $version,
-                self::PLAIN_CONTENT);
+            . $this->catalogue_entry(
+                'plain.hdb',
+                'https://example.invalid/plain.hdb',
+                'signatures/plain.hdb',
+                $version,
+                self::PLAIN_CONTENT
+            );
         $this->responses[updater::SIGNATURES_METADATA_URL] = $yaml;
         $this->responses['https://example.invalid/gz.hdb.gz'] = gzencode(self::GZ_CONTENT);
         $this->responses['https://example.invalid/plain.hdb'] = self::PLAIN_CONTENT;

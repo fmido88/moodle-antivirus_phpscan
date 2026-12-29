@@ -113,8 +113,10 @@ final class signature_store_test extends \advanced_testcase {
         $this->assertFileExists($dir . '/manifest.json');
         $this->assertTrue(signature_store::has(signature_store::SET_SIGNATURES, 'unit.hdb'));
         $this->assertSame($data, signature_store::read(signature_store::SET_SIGNATURES, 'unit.hdb'));
-        $this->assertSame(substr($data, 0, signature_store::HEADER_BYTES),
-            signature_store::header(signature_store::SET_SIGNATURES, 'unit.hdb'));
+        $this->assertSame(
+            substr($data, 0, signature_store::HEADER_BYTES),
+            signature_store::header(signature_store::SET_SIGNATURES, 'unit.hdb')
+        );
         $this->assertSame(strlen($data), signature_store::size(signature_store::SET_SIGNATURES, 'unit.hdb'));
 
         $manifest = signature_store::read_manifest($dir);

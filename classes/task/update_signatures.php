@@ -55,8 +55,13 @@ class update_signatures extends \core\task\scheduled_task {
         $signatures = $updater->update_signatures(scan_engine::active_signatures());
         $patterns = $updater->update_patterns();
         foreach (['Signatures' => $signatures, 'Patterns' => $patterns] as $label => $result) {
-            mtrace(sprintf('%s: %d updated, %d current, %d failed.', $label, count($result['updated']),
-                count($result['current']), count($result['failed'])));
+            mtrace(sprintf(
+                '%s: %d updated, %d current, %d failed.',
+                $label,
+                count($result['updated']),
+                count($result['current']),
+                count($result['failed'])
+            ));
             $failed += $result['failed'];
         }
         scan_engine::reset();

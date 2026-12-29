@@ -104,8 +104,10 @@ class updater {
             $from = $entry['Files']['From'][0] ?? '';
             $to = $entry['Files']['To'][0] ?? '';
             $checksum = $entry['Files']['Checksum'][0] ?? '';
-            if (!is_string($name) || $to !== 'signatures/' . $name
-                    || !signature_store::valid_name($name) || strpos($from, 'https://') !== 0) {
+            if (
+                !is_string($name) || $to !== 'signatures/' . $name
+                    || !signature_store::valid_name($name) || strpos($from, 'https://') !== 0
+            ) {
                 continue;
             }
             [$sha256, $size] = array_pad(explode(':', $checksum, 2), 2, '');
@@ -139,8 +141,10 @@ class updater {
                 continue;
             }
             $meta = $catalogue[$name];
-            if (!$force && isset($manifest[$name]) && $manifest[$name]['version'] === $meta['version']
-                    && $manifest[$name]['sha256'] === $meta['sha256'] && is_readable($dir . '/' . $name . '.enc')) {
+            if (
+                !$force && isset($manifest[$name]) && $manifest[$name]['version'] === $meta['version']
+                    && $manifest[$name]['sha256'] === $meta['sha256'] && is_readable($dir . '/' . $name . '.enc')
+            ) {
                 $result['current'][] = $name;
                 continue;
             }

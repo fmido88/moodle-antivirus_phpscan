@@ -12,7 +12,7 @@ A pure PHP antivirus plugin for Moodle. It needs no external scanner daemon and 
 
 ## Requirements
 
-- Moodle 4.4 or later (tested on 5.2)
+- Moodle 5.2
 - PHP 8.2 or later with the `openssl` and `zlib` extensions
 - Outbound HTTPS access (GitHub) only for automatic signature updates
 

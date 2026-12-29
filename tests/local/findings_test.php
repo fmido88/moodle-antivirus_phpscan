@@ -242,6 +242,26 @@ final class findings_test extends \advanced_testcase {
     }
 
     /**
+     * New findings of deleted files are resolved, others are left alone.
+     */
+    public function test_resolve_missing(): void {
+        $kept = $this->make_file('content kept', 'kept.php');
+        $gone = $this->make_file('content gone', 'gone.php');
+        $dismissed = $this->make_file('content dismissed', 'dismissed.php');
+        foreach ([$kept, $gone, $dismissed] as $path) {
+            findings::record($path, $this->detections());
+        }
+        findings::dismiss((int)$this->get_row($dismissed)->id);
+        unlink($gone);
+        unlink($dismissed);
+
+        findings::resolve_missing();
+        $this->assertEquals(findings::STATUS_NEW, $this->get_row($kept)->status);
+        $this->assertEquals(findings::STATUS_RESOLVED, $this->get_row($gone)->status);
+        $this->assertEquals(findings::STATUS_DISMISSED, $this->get_row($dismissed)->status);
+    }
+
+    /**
      * Counting by status.
      */
     public function test_count(): void {

@@ -319,6 +319,18 @@ final class file_walker_test extends \advanced_testcase {
     }
 
     /**
+     * A sibling sorting after a directory is still visited when the cursor's directory was deleted.
+     */
+    public function test_cursor_directory_deleted(): void {
+        $root = $this->root . '/order';
+        mkdir($root, 0777, true);
+        file_put_contents($root . '/dir-after.txt', 'x');
+        $walker = new file_walker([$root]);
+        $files = array_values(iterator_to_array($walker->files('0|' . $root . '/dir/gone.txt'), true));
+        $this->assertSame([$root . '/dir-after.txt'], $files);
+    }
+
+    /**
      * The default excludes are one pattern per line.
      */
     public function test_default_excludes(): void {

@@ -192,7 +192,8 @@ class file_walker {
                     $after = null;
                     continue;
                 }
-                if (strcmp($path, $after) <= 0) {
+                // Separators sort first, matching the per-directory walk order even if the cursor's directory is gone.
+                if (strcmp(str_replace('/', "\0", $path), str_replace('/', "\0", $after)) <= 0) {
                     continue;
                 }
                 $after = null;

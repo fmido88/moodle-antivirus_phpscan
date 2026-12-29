@@ -205,6 +205,22 @@ final class scan_test extends \advanced_testcase {
     }
 
     /**
+     * A finding is resolved when the file is deleted.
+     */
+    public function test_finding_resolved_when_file_deleted(): void {
+        $sink = $this->redirectMessages();
+        $first = time() + 3600;
+        $this->run_task($first);
+
+        unlink($this->root . '/bad.php');
+        $this->run_task($first + 10000);
+        $found = $this->get_findings();
+        $this->assertCount(1, $found);
+        $this->assertEquals(findings::STATUS_RESOLVED, reset($found)->status);
+        $sink->close();
+    }
+
+    /**
      * An interrupted pass resumes after the saved cursor.
      */
     public function test_resume_from_cursor(): void {

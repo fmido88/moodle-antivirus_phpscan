@@ -101,6 +101,25 @@ class findings {
     }
 
     /**
+     * Resolve new findings whose file no longer exists.
+     */
+    public static function resolve_missing(): void {
+        global $DB;
+        $records = $DB->get_recordset(self::TABLE, ['status' => self::STATUS_NEW], '', 'id, path');
+        $missing = [];
+        foreach ($records as $record) {
+            clearstatcache(true, $record->path);
+            if (!file_exists($record->path)) {
+                $missing[] = $record->id;
+            }
+        }
+        $records->close();
+        foreach ($missing as $id) {
+            $DB->set_field(self::TABLE, 'status', self::STATUS_RESOLVED, ['id' => $id]);
+        }
+    }
+
+    /**
      * Dismiss findings.
      *
      * @param int|null $id Finding id, or null for every new finding.

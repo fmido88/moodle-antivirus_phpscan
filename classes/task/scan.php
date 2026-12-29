@@ -115,6 +115,8 @@ class scan extends \core\task\scheduled_task {
         }
 
         if ($completed) {
+            // Deleted files are never visited by the walker.
+            findings::resolve_missing();
             set_config('lastscan', $passstart, self::COMPONENT);
             unset_config('scancursor', self::COMPONENT);
             unset_config('scanpassstart', self::COMPONENT);

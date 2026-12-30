@@ -77,15 +77,18 @@ class behat_antivirus_phpscan extends behat_base {
             // Expected: the upload step fails because of the exception dialog. Its text is checked below.
             unset($e);
         }
-        $boxes = $this->getSession()->getPage()->findAll('css', '.moodle-exception-message, .moodle-dialogue-base');
-        $text = implode("\n", array_map(fn($box) => $box->getText(), $boxes));
-        $expected = 'has been scanned by a virus checker and found to be infected!';
-        if (strpos($text, $expected) === false) {
-            throw new \Behat\Mink\Exception\ExpectationException(
-                'The upload was not rejected by the antivirus. Dialog text: ' . $text,
-                $this->getSession()
-            );
-        }
+        // The dialog can appear after the upload step has returned, so wait for it.
+        $this->spin(function () {
+            $boxes = $this->getSession()->getPage()->findAll('css', '.moodle-exception-message, .moodle-dialogue-base');
+            $text = implode("\n", array_map(fn($box) => $box->getText(), $boxes));
+            if (strpos($text, 'has been scanned by a virus checker and found to be infected!') === false) {
+                throw new \Behat\Mink\Exception\ExpectationException(
+                    'The upload was not rejected by the antivirus. Dialog text: ' . $text,
+                    $this->getSession()
+                );
+            }
+            return true;
+        });
         // Leave the page so the expected exception dialog is not reported as an error.
         $this->getSession()->visit($this->getSession()->getCurrentUrl());
         $this->wait_for_pending_js();
